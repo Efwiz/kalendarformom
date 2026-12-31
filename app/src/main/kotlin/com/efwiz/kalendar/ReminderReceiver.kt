@@ -17,6 +17,7 @@ import java.time.ZoneId
 
 object ReminderScheduler {
     private const val CHANNEL_ID = "calendar_events"
+    private const val SILENT_CHANNEL_ID = "calendar_events_silent"
 
     fun schedule(context: Context, event: CalendarEvent) {
         if (event.reminderMinutes <= 0) return
@@ -59,11 +60,16 @@ object ReminderScheduler {
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(
+            manager.createNotificationChannels(listOf(
                 NotificationChannel(CHANNEL_ID, "События календаря", NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = "Напоминания о событиях календаря"
+                },
+                NotificationChannel(SILENT_CHANNEL_ID, "Тихие напоминания", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Напоминания без звука"
+                    setSound(null, null)
+                    enableVibration(false)
                 }
-            )
+            ))
         }
     }
 
@@ -77,10 +83,10 @@ object ReminderScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(context, CHANNEL_ID).apply { if (!melody) setSilent(true) }
+            Notification.Builder(context, if (melody) CHANNEL_ID else SILENT_CHANNEL_ID)
         } else {
             @Suppress("DEPRECATION")
-            Notification.Builder(context).apply { if (melody) setDefaults(Notification.DEFAULT_SOUND) }
+            Notification.Builder(context).apply { if (melody) setDefaults(Notification.DEFAULT_SOUND) else setDefaults(0) }
         }
         val notification = builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)

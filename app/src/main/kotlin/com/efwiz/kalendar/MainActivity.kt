@@ -1,6 +1,8 @@
 package com.efwiz.kalendar
 
 import android.Manifest
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -718,6 +720,20 @@ private fun EventEditorDialog(
     var melody by remember(event?.id) { mutableStateOf(event?.melody ?: false) }
     var description by remember(event?.id) { mutableStateOf(event?.description.orEmpty()) }
     var error by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+
+    fun pickDate(current: String, onPicked: (String) -> Unit) {
+        val date = parseCalendarDate(current) ?: initialDate
+        DatePickerDialog(context, { _, year, month, day ->
+            onPicked(formatRussianDate(LocalDate.of(year, month + 1, day)))
+        }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+    }
+    fun pickTime(current: String, onPicked: (String) -> Unit) {
+        val time = runCatching { LocalTime.parse(current) }.getOrDefault(LocalTime.of(9, 0))
+        TimePickerDialog(context, { _, hour, minute ->
+            onPicked("%02d:%02d".format(hour, minute))
+        }, time.hour, time.minute, true).show()
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(26.dp), color = Color.White, tonalElevation = 4.dp) {
@@ -746,10 +762,15 @@ private fun EventEditorDialog(
                     }, contentPadding = PaddingValues(0.dp)) { Text("✓", color = Blue, fontSize = 23.sp, fontWeight = FontWeight.Medium) }
                 }
                 Text("Тип", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp, bottom = 7.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("Мероприятие", "День рождения", "Годовщина", "Событие").forEach { option ->
-                        FilterChip(selected = type == option, onClick = { type = option }, label = { Text(option, fontSize = 11.sp) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = BlueSoft, selectedLabelColor = Blue))
+                        FilterChip(
+                            selected = type == option,
+                            onClick = { type = option },
+                            label = { Text(option, fontSize = 10.sp, maxLines = 1) },
+                            modifier = Modifier.weight(1f),
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = BlueSoft, selectedLabelColor = Blue)
+                        )
                     }
                 }
                 Spacer(Modifier.height(9.dp))
@@ -761,23 +782,27 @@ private fun EventEditorDialog(
                 }
                 Text("Начало и окончание", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, bottom = 6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    OutlinedTextField(value = startDate, onValueChange = { startDate = it }, modifier = Modifier.weight(1.25f),
+                    OutlinedTextField(value = startDate, onValueChange = {}, readOnly = true,
+                        modifier = Modifier.weight(1.25f).clickable { pickDate(startDate) { startDate = it; error = null } },
                         label = { Text("Начало · дата", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                        textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                        textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     if (!allDay) {
-                        OutlinedTextField(value = startTime, onValueChange = { startTime = it }, modifier = Modifier.weight(0.75f),
+                        OutlinedTextField(value = startTime, onValueChange = {}, readOnly = true,
+                            modifier = Modifier.weight(0.75f).clickable { pickTime(startTime) { startTime = it; error = null } },
                             label = { Text("Время", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                            textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                            textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(top = 7.dp)) {
-                    OutlinedTextField(value = endDate, onValueChange = { endDate = it }, modifier = Modifier.weight(1.25f),
+                    OutlinedTextField(value = endDate, onValueChange = {}, readOnly = true,
+                        modifier = Modifier.weight(1.25f).clickable { pickDate(endDate) { endDate = it; error = null } },
                         label = { Text("Окончание · дата", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
                         textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     if (!allDay) {
-                        OutlinedTextField(value = endTime, onValueChange = { endTime = it }, modifier = Modifier.weight(0.75f),
+                        OutlinedTextField(value = endTime, onValueChange = {}, readOnly = true,
+                            modifier = Modifier.weight(0.75f).clickable { pickTime(endTime) { endTime = it; error = null } },
                             label = { Text("Время", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                            textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text))
+                            textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     }
                 }
                 Spacer(Modifier.height(8.dp))

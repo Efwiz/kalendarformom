@@ -406,8 +406,8 @@ private fun MonthScreen(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LegendDot(Blue); Text("Выходной", fontSize = 11.sp, color = Muted)
-            LegendDot(Color(0xFF3C4655)); Text("Рабочий", fontSize = 11.sp, color = Muted)
+            LegendDot(Blue); Text("Выходной по графику", fontSize = 11.sp, color = Muted)
+            LegendDot(Color(0xFF2E9B62)); Text("Календарный", fontSize = 11.sp, color = Muted)
             LegendDot(Color(0xFFE2A23A)); Text("Праздник", fontSize = 11.sp, color = Muted)
         }
         Spacer(Modifier.height(16.dp))
@@ -429,7 +429,8 @@ private fun DayCell(
         selected -> Color.White
         !inMonth -> Color(0xFFD0D2D6)
         holiday -> Color(0xFFB7791F)
-        day.dayOfWeek.value >= 6 -> Blue
+        !working -> Blue
+        day.dayOfWeek.value >= 6 -> Color(0xFF2E9B62)
         else -> Ink
     }
     Column(modifier = modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -502,7 +503,8 @@ private fun MiniMonth(
                         selected -> Color.White
                         !inMonth -> Color.Transparent
                         CalendarRules.holiday(day) != null -> Color(0xFFB7791F)
-                        day.dayOfWeek.value >= 6 -> Blue
+                        !working -> Blue
+                        day.dayOfWeek.value >= 6 -> Color(0xFF2E9B62)
                         else -> Ink
                     }
                     Box(
@@ -541,7 +543,7 @@ private fun WeekScreen(
                         fontSize = 10.sp, color = if (selected) Color.White.copy(alpha = 0.8f) else Muted)
                     Spacer(Modifier.height(8.dp))
                     Text(day.dayOfMonth.toString(), fontFamily = GeistMono, fontSize = 18.sp,
-                        color = if (selected) Color.White else if (!working || day.dayOfWeek.value >= 6) Blue else Ink)
+                        color = if (selected) Color.White else if (!working) Blue else if (day.dayOfWeek.value >= 6) Color(0xFF2E9B62) else Ink)
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.size(5.dp).clip(CircleShape).background(
                         if (CalendarRules.holiday(day) != null) Color(0xFFFFC45C)

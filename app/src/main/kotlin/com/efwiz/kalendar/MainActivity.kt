@@ -186,7 +186,7 @@ private fun CalendarHome() {
     Scaffold(
         containerColor = Color.White,
         topBar = {
-            Column {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().height(68.dp).padding(start = 22.dp, end = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -250,7 +250,22 @@ private fun CalendarHome() {
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            AnimatedContent(targetState = tab, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "calendar-tab") { target ->
+            AnimatedContent(
+                targetState = tab,
+                transitionSpec = {
+                    (fadeIn(animationSpec = androidx.compose.animation.core.tween(150)) +
+                        androidx.compose.animation.slideInHorizontally(
+                            animationSpec = androidx.compose.animation.core.tween(180),
+                            initialOffsetX = { it / 14 }
+                        )) togetherWith
+                        (fadeOut(animationSpec = androidx.compose.animation.core.tween(100)) +
+                            androidx.compose.animation.slideOutHorizontally(
+                                animationSpec = androidx.compose.animation.core.tween(140),
+                                targetOffsetX = { -it / 18 }
+                            ))
+                },
+                label = "calendar-tab"
+            ) { target ->
                 when (target) {
                     CalendarTab.MONTH -> MonthScreen(
                         selectedDate, anchor, overrides, allEvents,
@@ -409,7 +424,8 @@ private fun DayCell(
     val textColor = when {
         selected -> Color.White
         !inMonth -> Color(0xFFD0D2D6)
-        holiday || !working || day.dayOfWeek.value >= 6 -> Blue
+        holiday -> Color(0xFFB7791F)
+        day.dayOfWeek.value >= 6 -> Color(0xFF269B62)
         else -> Ink
     }
     Column(modifier = modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -421,7 +437,6 @@ private fun DayCell(
         val dot = when {
             holiday -> Color(0xFFE1A33B)
             event -> Blue
-            !working -> Blue.copy(alpha = 0.48f)
             else -> Color.Transparent
         }
         Box(Modifier.size(4.dp).clip(CircleShape).background(dot))
@@ -482,7 +497,8 @@ private fun MiniMonth(
                     val color = when {
                         selected -> Color.White
                         !inMonth -> Color.Transparent
-                        CalendarRules.holiday(day) != null || !working || day.dayOfWeek.value >= 6 -> Blue
+                        CalendarRules.holiday(day) != null -> Color(0xFFB7791F)
+                        day.dayOfWeek.value >= 6 -> Color(0xFF269B62)
                         else -> Ink
                     }
                     Box(
@@ -525,7 +541,9 @@ private fun WeekScreen(
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.size(5.dp).clip(CircleShape).background(
                         if (CalendarRules.holiday(day) != null) Color(0xFFFFC45C)
-                        else if (selected) Color.White else if (!working) Blue else Color(0xFF657080)
+                        else if (selected) Color.White
+                        else if (events.any { it.occursOn(day) }) Blue
+                        else Color.Transparent
                     ))
                 }
             }

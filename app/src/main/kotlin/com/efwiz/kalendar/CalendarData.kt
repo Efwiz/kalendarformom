@@ -196,11 +196,12 @@ object CalendarRules {
 
     fun isWorking(day: LocalDate, anchor: ScheduleAnchor, overrides: Map<LocalDate, Boolean>): Boolean {
         overrides[day]?.let { return it }
-        // Repeating 10-day rotation: 3 work, 2 off, 2 work, 3 off.
-        // The anchor is the first day of the first 3-day work block.
+        // Repeating 14-day cycle, matching the complete January 2027 pattern:
+        // WWW OO WW OOO WW OO, then repeat without gaps.
+        // The anchor is 2027-01-01, the first day of the first 3-day work block.
         val offset = ChronoUnit.DAYS.between(anchor.date, day)
-        val phase = Math.floorMod(offset, 10L).toInt()
-        val cycleWorking = phase in 0..2 || phase in 5..6
+        val phase = Math.floorMod(offset, 14L).toInt()
+        val cycleWorking = phase in 0..2 || phase in 5..6 || phase in 10..11
         return if (anchor.working) cycleWorking else !cycleWorking
     }
 

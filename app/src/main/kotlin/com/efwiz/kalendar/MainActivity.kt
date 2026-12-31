@@ -429,7 +429,7 @@ private fun DayCell(
         selected -> Color.White
         !inMonth -> Color(0xFFD0D2D6)
         holiday -> Color(0xFFB7791F)
-        day.dayOfWeek.value >= 6 -> Color(0xFF269B62)
+        day.dayOfWeek.value >= 6 -> Blue
         else -> Ink
     }
     Column(modifier = modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -502,7 +502,7 @@ private fun MiniMonth(
                         selected -> Color.White
                         !inMonth -> Color.Transparent
                         CalendarRules.holiday(day) != null -> Color(0xFFB7791F)
-                        day.dayOfWeek.value >= 6 -> Color(0xFF269B62)
+                        day.dayOfWeek.value >= 6 -> Blue
                         else -> Ink
                     }
                     Box(
@@ -541,7 +541,7 @@ private fun WeekScreen(
                         fontSize = 10.sp, color = if (selected) Color.White.copy(alpha = 0.8f) else Muted)
                     Spacer(Modifier.height(8.dp))
                     Text(day.dayOfMonth.toString(), fontFamily = GeistMono, fontSize = 18.sp,
-                        color = if (selected) Color.White else if (!working) Blue else Ink)
+                        color = if (selected) Color.White else if (!working || day.dayOfWeek.value >= 6) Blue else Ink)
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.size(5.dp).clip(CircleShape).background(
                         if (CalendarRules.holiday(day) != null) Color(0xFFFFC45C)

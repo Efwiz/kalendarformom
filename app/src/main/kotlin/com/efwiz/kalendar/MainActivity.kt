@@ -783,24 +783,36 @@ private fun EventEditorDialog(
                 Text("Начало и окончание", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, bottom = 6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     OutlinedTextField(value = startDate, onValueChange = {}, readOnly = true,
-                        modifier = Modifier.weight(1.25f).clickable { pickDate(startDate) { startDate = it; error = null } },
+                        modifier = Modifier.weight(1.25f),
+                        trailingIcon = { IconButton(onClick = { pickDate(startDate) { startDate = it; error = null } }) {
+                            Icon(Icons.Outlined.DateRange, contentDescription = "Выбрать дату")
+                        } },
                         label = { Text("Начало · дата", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
                         textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     if (!allDay) {
                         OutlinedTextField(value = startTime, onValueChange = {}, readOnly = true,
-                            modifier = Modifier.weight(0.75f).clickable { pickTime(startTime) { startTime = it; error = null } },
+                            modifier = Modifier.weight(0.75f),
+                            trailingIcon = { IconButton(onClick = { pickTime(startTime) { startTime = it; error = null } }) {
+                                Icon(Icons.Outlined.Today, contentDescription = "Выбрать время")
+                            } },
                             label = { Text("Время", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
                             textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(top = 7.dp)) {
                     OutlinedTextField(value = endDate, onValueChange = {}, readOnly = true,
-                        modifier = Modifier.weight(1.25f).clickable { pickDate(endDate) { endDate = it; error = null } },
+                        modifier = Modifier.weight(1.25f),
+                        trailingIcon = { IconButton(onClick = { pickDate(endDate) { endDate = it; error = null } }) {
+                            Icon(Icons.Outlined.DateRange, contentDescription = "Выбрать дату")
+                        } },
                         label = { Text("Окончание · дата", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
                         textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     if (!allDay) {
                         OutlinedTextField(value = endTime, onValueChange = {}, readOnly = true,
-                            modifier = Modifier.weight(0.75f).clickable { pickTime(endTime) { endTime = it; error = null } },
+                            modifier = Modifier.weight(0.75f),
+                            trailingIcon = { IconButton(onClick = { pickTime(endTime) { endTime = it; error = null } }) {
+                                Icon(Icons.Outlined.Today, contentDescription = "Выбрать время")
+                            } },
                             label = { Text("Время", fontSize = 10.sp) }, singleLine = true, shape = RoundedCornerShape(14.dp),
                             textStyle = TextStyle(fontFamily = GeistMono, fontSize = 13.sp))
                     }
